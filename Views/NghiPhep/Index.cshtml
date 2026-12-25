@@ -197,20 +197,24 @@
             <th>@Html.DisplayNameFor(u => users[0].Id)</th>
             <th>@Html.DisplayNameFor(u => users[0].Name)</th>
             <th>@Html.DisplayNameFor(u => users[0].Department)</th>
+            <th>@Html.DisplayNameFor(u => users[0].DaysCanLeave)</th>
+            <th>@Html.DisplayNameFor(u => users[0].DaysHaveLeave)</th>
            </tr>
          </thead>
         <tbody>
           @foreach (var user in users)
           {
-            <tr>
+            <tr class="@(user.DaysHaveLeave >= user.DaysCanLeave ? "cannot-leave" : "")">
               <td class="text-center"> 
                <div class="form-field">
                  <input type="checkbox" class="form-check-input row-check" value="@user.Id"/>
                </div>
               </td>
-              <td class="text-center">@Html.DisplayFor(u => user.Id)</td>
-              <td>@Html.DisplayFor(u => user.Name)</td>
+              <td >@Html.DisplayFor(u => user.Id)</td>
+              <td class="text-start w-25">@Html.DisplayFor(u => user.Name)</td>
               <td>@Html.DisplayFor(u => user.Department)</td>
+              <td>@Html.DisplayFor(u => user.DaysCanLeave)</td>
+              <td>@Html.DisplayFor(u => user.DaysHaveLeave)</td>
             </tr>
           }
         </tbody>
@@ -544,11 +548,11 @@
               <thead class="sticky-top table-light shadow-sm">
                 <tr>
                   <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.UserId)</th>
-                  <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.UserName)</th>
-                  <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.PlaceOfOrigin)</th>
+                  <th class="test-start">@Html.DisplayNameFor(m => ChiTietNghiPhepModel.UserName)</th>
+                  <th class="test-start">@Html.DisplayNameFor(m => ChiTietNghiPhepModel.PlaceOfOrigin)</th>
                   <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.Rank)</th>
                   <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.Role)</th>
-                  <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.PlaceToLeave)</th>
+                  <th class="text-start">@Html.DisplayNameFor(m => ChiTietNghiPhepModel.PlaceToLeave)</th>
                   <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.Department)</th>
                   <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.Reason)</th>
                   <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.DateStartLeaving)</th>
