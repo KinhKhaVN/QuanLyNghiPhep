@@ -1,0 +1,144 @@
+:root {
+  --login-bg: #BC92BB;
+  --login-form-bg: #C49B24;
+  --login-form-btn: #872798;
+  --login-form-textbox: #D9D9D9;
+}
+
+.dark-mode {
+  background-color: black;
+  color: white;
+}
+
+.login-container {
+  background-color: var(--login-bg);
+  min-height: 100vh;
+  height: auto;
+}
+
+/* Thẻ form màu hồng (Đã gộp code trùng và sửa bo góc) */
+.login-form {
+  background-color: var(--login-form-bg);
+  width: 100%;
+  max-width: 360px; /* Chiều rộng tối đa của form */
+  padding: 35px 30px; /* Khoảng cách đệm bên trong form */
+
+  /* CHỈ BO GÓC TRÊN-TRÁI VÀ DƯỚI-TRÁI (Giấu 2 góc bên phải) */
+  border-top-left-radius: 16px;
+  border-bottom-left-radius: 16px;
+  border-top-right-radius: 0px;
+  border-bottom-right-radius: 0px;
+}
+
+/* Tùy chỉnh ô nhập liệu (Textbox) */
+.login-form .form-control {
+  background-color: var(--login-form-textbox);
+  border: none;
+  height: 45px; /* Chiều cao ô nhập liệu */
+  border-radius: 8px; /* Bo góc nhẹ cho giống ảnh */
+}
+
+/* Xóa bỏ viền xanh mặc định khi click vào ô nhập liệu để giữ nguyên màu xám */
+.login-form .form-control:focus {
+  background-color: var(--login-form-textbox);
+  box-shadow: none;
+  border: none;
+}
+
+/* Tùy chỉnh nút bấm (Button) */
+.login-form .btn-submit {
+  background-color: var(--login-form-btn);
+  color: white;
+  border: none;
+  padding: 10px 30px; /* Định kích thước nút thu nhỏ lại */
+  border-radius: 12px; /* Bo góc tròn nhiều hơn cho nút */
+  font-weight: 500;
+}
+
+.field-validation-error {
+  color: #dc3545; /* Mã màu đỏ giống text-danger của Bootstrap */
+  font-size: 0.875rem; /* Làm chữ nhỏ lại một chút cho đẹp */
+  margin-top: 0.25rem;
+  display: block; /* Đẩy chữ xuống hàng dưới nếu cần */
+}
+
+/* Tùy chọn: Tự động đổi viền ô Input sang màu đỏ khi có lỗi */
+.input-validation-error {
+  border-color: #dc3545 !important;
+}
+
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+/* Lưu ý: Đã xóa phần .form-control:focus ở đây để không bị đè viền xanh lên ô nhập liệu của form đăng nhập */
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-check-input:focus {
+  box-shadow:
+    0 0 0 0.1rem white,
+    0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+#data-table > thead
+{
+  font-size: 0.8rem;
+}
+
+#data-table 
+{
+  font-size: 0.7rem;
+}
+
+th,
+.dt-column-title 
+{
+  text-align: center;
+}
+
+input[type="checkbox"] {
+  cursor: pointer;
+}
+
+tr:has(input[type="checkbox"]:checked) td:not(:has(input[type="checkbox"])) {
+  background-color: green;
+  font-weight: bold;
+  color: white;
+}
+
+tr:has(input[type="radio"]:checked) td:not(:has(input[type="radio"])) {
+  background-color: green;
+  font-weight: bold;
+  color: white;
+}
+
+.btn-group > .btn {
+  border: 0 !important;
+}

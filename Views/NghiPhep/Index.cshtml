@@ -1,0 +1,1085 @@
+﻿@model app.ViewModels.NghiPhepViewModel
+
+@{
+    ViewData["Title"] = "Nghi Phep";
+    var users = Model.Users;
+    var danhSachDuThao = Model.DuThao
+                              .Where(dt => dt.State == 0);
+    var ChiTietNghiPhepModel = new ChiTietNghiPhepModel();
+    var NghiPhepModel = new NghiPhepModel();
+}
+
+<div class="text-center d-flex flex-row justify-content-between">
+    <nav>
+      <div class="nav nav-tabs" id="nav-tab" role="tablist">
+        <button class="nav-link active" id="nav-home-tab" data-bs-toggle="tab" data-bs-target="#nav-home" type="button" role="tab" aria-controls="nav-home" aria-selected="true">Home</button>
+        <button class="nav-link" id="nav-duthao-tab" data-bs-toggle="tab" data-bs-target="#nav-duthao" type="button" role="tab" aria-controls="nav-duthao" aria-selected="false">Du thao</button>
+        <button class="nav-link" id="nav-trinhduthao-tab" data-bs-toggle="tab" data-bs-target="#nav-trinhduthao" type="button" role="tab" aria-controls="nav-trinhduthao" aria-selected="false">Trinh du thao</button>
+        <button class="nav-link" id="nav-duyetnghiphep-tab" data-bs-toggle="tab" data-bs-target="#nav-duyetnghiphep" type="button" role="tab" aria-controls="nav-duyetnghiphep" aria-selected="false">Duyet nghi phep</button>
+      </div>
+    </nav>
+
+    <h1 class="display-4 text-success"> Nghi Phep  </h1>
+</div>
+
+<!-- Declare Modal -->
+<div id="modal-tao-duthao" class="modal fade" role="dialog" tabindex="-1" data-bs-keyboard="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body text-center">
+        <h2 class="fw-bold text-primary"> Nhap ten du thao </h2>
+        <hr/>
+        <input type="text" class="form-control" autofocus/>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default bg-danger text-white" data-bs-dismiss="modal">
+          Close
+        </button>
+        <button type="submit" id="submit-tao-duthao" class="btn btn-default bg-success text-white">
+          Submit
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Declare Modal -->
+<div id="modal-them-duthao" class="modal fade" role="dialog" tabindex="-1" data-bs-keyboard="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body text-center">
+        <h2 class="fw-bold text-primary"> Chon Du thao </h2>
+        <hr/>
+        <div class="table-responsive border-top border-bottom" style="max-height: 50vh; width:100%; overflow-y:auto;">
+          <table class="table">
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="submit" id="submit-them-duthao" class="btn btn-default bg-success text-white">
+          Submit
+        </button>
+        <button type="button" class="btn btn-default bg-danger text-white" data-bs-dismiss="modal">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Declare Modal -->
+<div id="modal-chuyen-duthao" class="modal fade" role="dialog" tabindex="-1" data-bs-keyboard="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body text-center">
+        <h2 class="fw-bold text-warning"> Chuyen Du thao </h2>
+        <hr/>
+        <div class="table-responsive" style="max-height: 50vh; width:100%; overflow-y:auto;">
+          <table class="table">
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="submit" id="submit-chuyen-duthao" class="btn btn-default bg-success text-white">
+          Submit
+        </button>
+        <button type="button" class="btn btn-default bg-danger text-white" data-bs-dismiss="modal">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-sua-duthao" class="modal fade" role="dialog" tabindex="-1" data-bs-keyboard="true">
+  <div class="modal-dialog  modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <form id="form-sua-duthao"
+              class="form row d-flex flex-row justify-content-between align-items-center w-100">
+          <div class="col-4">
+            <div class="form-floating">
+                <input asp-for = "@ChiTietNghiPhepModel.Reason"
+                       class="form-control"
+                       name=reason
+                       autocomplete=off
+                       autofocus
+                       placeholder=""
+                       >
+                <label asp-for="@ChiTietNghiPhepModel.Reason" > @Html.DisplayNameFor(m => ChiTietNghiPhepModel.Reason)</label>
+            </div>
+          </div>
+          <div class="col-4">
+            <input type=date class="form-control" name=dateStartLeaving />
+          </div>
+          <div class="col-2">
+            <input type=number 
+                 class="form-control" 
+                 name=numberOfDaysLeave
+                 value=2
+                 min=1
+                 max=20
+                 />
+          </div>
+          <div class="col-2">
+            <input type=checkbox 
+                   name=isApplyToYearLeave
+                 />
+            <label>Phep nam</label>
+          </div>
+        </form>
+      </div>
+      <div class="modal-body text-center">
+        <div class="table-responsive" style="max-height: 50vh; width:100%; overflow-y:auto;">
+          <table class="table table-responsive">
+            <caption>Cap nhat thong tin nghi phep</caption>
+            <thead class="sticky-top">
+              <tr>
+                <th><input type="checkbox" class="form-check-input" role="root"/></th>
+                <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.UserId)</th>
+                <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.UserName)</th>
+                <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.Reason)</th>
+                <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.DateStartLeaving)</th>
+                <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.NumberOfDaysLeave)</th>
+                <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.DaysRemain)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type=submit 
+                id="submit-sua-duthao" 
+                onclick="alert("submit")";
+                class="btn btn-default bg-success text-white">
+          Cap nhat
+        </button>
+        <button type=button class="btn btn-default bg-danger text-white" data-bs-dismiss="modal">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tab-content" id="nav-tabContent">
+  <div class="tab-pane fade show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab" tabindex="0">
+    <div id="duthao-btn-group" class="btn-group btn-group-lg mb-3" role="group" aria-label="NghiPhep-Home-ButtonGroup">
+      <button id="btn-tao-duthao"
+              class="btn btn-outline-success" 
+              type="button"
+              aria-label="Tao du thao">
+        <i class="bi bi-plus-lg"></i>
+      </button>
+      <button id="btn-them-duthao"
+              class="btn btn-outline-warning" 
+              type="button"
+              aria-label="Them vao du thao">
+        <i class="bi bi-box-arrow-in-right"></i>
+      </button>
+    </div>
+    <div class="table-responsive border-top border-bottom" style="max-height: 65vh; width:100%; overflow-y:auto;">
+      <table id="my-table" 
+             class="table table-bordered table-striped table-hover w-100 align-middle">
+         <thead class="sticky-top table-light shadow-sm">
+           <tr>
+            <th class="text-center">
+              <div class="form-field d-inline-block position-relative">
+                <input type="checkbox" id="root-check" class="form-check-input" />
+                <span id="badge-count" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">
+                0
+                </span>
+              </div>
+            </th>
+            <th>@Html.DisplayNameFor(u => users[0].Id)</th>
+            <th>@Html.DisplayNameFor(u => users[0].Name)</th>
+            <th>@Html.DisplayNameFor(u => users[0].Department)</th>
+           </tr>
+         </thead>
+        <tbody>
+          @foreach (var user in users)
+          {
+            <tr>
+              <td class="text-center"> 
+               <div class="form-field">
+                 <input type="checkbox" class="form-check-input row-check" value="@user.Id"/>
+               </div>
+              </td>
+              <td class="text-center">@Html.DisplayFor(u => user.Id)</td>
+              <td>@Html.DisplayFor(u => user.Name)</td>
+              <td>@Html.DisplayFor(u => user.Department)</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tab-pane fade" id="nav-duthao" role="tabpanel" aria-labelledby="nav-duthao-tab" tabindex="0"> 
+    <div id="accordion-container" class="container">
+      <div id="accordion-root" class="accordion">
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-pane fade" id="nav-trinhduthao" role="tabpanel" aria-labelledby="nav-trinhduthao-tab" tabindex="0"> 
+    <div class="container mt-3">
+      <div id="accordion-trinhduthao-root" class="accordion">
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-pane fade" id="nav-duyetnghiphep" role="tabpanel" aria-labelledby="nav-duyetnghiphep-tab" tabindex="0">Duyet nghi phep
+  </div>
+</div>
+
+<div id="toast-container" class="toast-container position-fixed top-0 end-0 p-3">
+  <div id="toast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+  </div>
+</div>
+
+<script>
+  function uncheck(checkboxes)
+  {
+    checkboxes.map(cb => cb.checked = false);
+  }
+
+  function getTextContent(id)
+  {
+    return document.getElementById(id).textContent.trim();
+  }
+
+  const messageErrorWhenNoOneIsChoose = (id) =>
+  (
+    {
+      header: `Loi ${getTextContent(id)}`,
+      body: `Vui long chon it nhat <span class="fw-bold text-decoration-underline text-danger">01</span> CBCS de <strong>Them vao du thao</strong>`
+    }
+  );
+
+  const messageSuccess = (id) => 
+  (
+    {
+      header: "Thanh cong",
+      body: `${getTextContent(id)} cho <span class="fw-bold text-success">${badgeCount.textContent}</span> CBCS            `
+    }
+  );
+
+  const myTable = document.getElementById("my-table");
+  const rootCheck = document.getElementById("root-check");
+  const badgeCount = document.getElementById("badge-count");
+  const navDuThao = document.getElementById("nav-duthao");
+  const toastElement = document.getElementById('toast');
+  const modalDuThao = document.getElementById("modal-tao-duthao");
+  const modalThemDuThao = document.getElementById("modal-them-duthao");
+  const modalChuyenDuThao = document.getElementById("modal-chuyen-duthao");
+  const modalSuaDuThao = document.getElementById("modal-sua-duthao");
+  const btnTaoDuThao = document.getElementById("btn-tao-duthao");
+  const btnThemDuThao = document.getElementById("btn-them-duthao");
+  const submitThemDuThao = document.getElementById("submit-them-duthao");
+
+  const selectedUserIds = new Set();
+  let dataTableInstance = null;
+
+  // Đồng bộ badge-count, trạng thái các checkbox đang hiển thị và root-check
+  function syncSelectionUI() {
+    const totalSelected = selectedUserIds.size;
+    badgeCount.textContent = totalSelected;
+    badgeCount.classList.toggle("d-none", totalSelected === 0);
+
+    const visibleChecks = Array.from(myTable.querySelectorAll("tbody .row-check"));
+    visibleChecks.forEach(check => {
+      check.checked = selectedUserIds.has(check.value);
+    });
+
+    if (visibleChecks.length === 0) {
+      rootCheck.checked = false;
+      rootCheck.indeterminate = false;
+    } else {
+      const checkedVisibleCount = visibleChecks.filter(c => c.checked).length;
+      rootCheck.checked = checkedVisibleCount === visibleChecks.length;
+      rootCheck.indeterminate = checkedVisibleCount > 0 && checkedVisibleCount < visibleChecks.length;
+    }
+  }
+
+  // Event delegation cho từng checkbox dòng trong bảng (hoạt động cả khi DataTables render lại DOM)
+  myTable.querySelector("tbody").addEventListener("change", (e) => {
+    const check = e.target.closest(".row-check");
+    if (!check) return;
+
+    if (check.checked) {
+      selectedUserIds.add(check.value);
+    } else {
+      selectedUserIds.delete(check.value);
+    }
+    syncSelectionUI();
+  });
+
+  // Chọn / bỏ chọn tất cả các dòng đang khớp bộ lọc hiện tại (bao gồm cả các trang sau)
+  rootCheck.addEventListener("change", () => {
+    const isChecked = rootCheck.checked;
+    let targetChecks = [];
+
+    if (dataTableInstance) {
+      const matchedNodes = dataTableInstance.rows({ search: "applied" }).nodes().toArray();
+      targetChecks = matchedNodes
+        .map(row => row.querySelector(".row-check"))
+        .filter(Boolean);
+    } else {
+      targetChecks = Array.from(myTable.querySelectorAll("tbody .row-check"));
+    }
+
+    targetChecks.forEach(check => {
+      if (isChecked) {
+        selectedUserIds.add(check.value);
+      } else {
+        selectedUserIds.delete(check.value);
+      }
+    });
+
+    syncSelectionUI();
+  });
+
+  syncSelectionUI();
+
+  btnTaoDuThao.addEventListener("click", () => {
+    showModal(modalDuThao);
+  });
+
+  btnThemDuThao.addEventListener("click", async () => {
+    if (selectedUserIds.size === 0) 
+    {
+      const message = messageErrorWhenNoOneIsChoose("btn-them-duthao");
+      showToast("danger", message);
+      return;
+    }
+
+    const res = await fetch("/NghiPhep/GetByState?state=0");
+    const data = await res.json();
+
+    const tbody = modalThemDuThao.querySelector("tbody");
+    tbody.innerHTML = data.map(dt => `
+      <tr>
+        <td><input type="checkbox" value="${dt.id}"/></td>
+        <td>${dt.name}</td>
+        <td>
+            <span class="badge rounded-pill bg-secondary"> 
+              <i class="bi bi-people-fill"></i> 
+              ${dt.usersJoin} 
+            </span>
+        </td>
+      </tr>
+    `).join("");
+    showModal(modalThemDuThao);
+  });
+
+  modalDuThao.addEventListener("shown.bs.modal", () => {
+    modalDuThao.querySelector("input").focus();
+  });
+
+  document.getElementById("submit-tao-duthao").addEventListener("click", async () => {
+    const input = modalDuThao.querySelector("input");
+    const name = input.value;
+
+    if (!name) {
+      showToast("danger", {
+        header: "Lỗi tạo dự thảo",
+        body: 'Vui lòng nhập <span class="fw-bold text-danger text-decoration-underline">Tên Dự thảo</span>.'
+      });
+      input.focus();
+      return;
+    }
+    
+    if (isWhiteSpace(name))
+    {
+      showToast("danger", {
+        header: "Lỗi tạo dự thảo",
+        body: '<span class="fw-bold text-danger text-decoration-underline">Tên Dự thảo</span> không thể là khoẳng trắng.'
+      });
+      input.focus();
+      return;
+    }
+
+    try
+    {
+      const res = await fetch("/NghiPhep/CreateDuThao",
+      {
+        method: "POST",
+        headers: 
+          {
+            "Content-Type": "application/json"
+          },
+        body: JSON.stringify({name: name})
+      });
+
+      if (!res.ok)
+      {
+        throw new Error("Không thể tạo dự thảo ở server.");
+      }
+
+      const duThao = await res.json();
+
+      input.value = "";
+      hideModal(modalDuThao);
+
+      showToast("success", {
+        header: "Thành công",
+        body: `Đã tạo dự thảo <strong>${duThao.name}</strong>.`
+      });
+    } catch (err) {
+      showToast("danger", {
+        header: "Lỗi hệ thống",
+        body: err.message || "Đã xảy ra lỗi khi lưu dự thảo."
+      });
+    } finally {
+      this.disabled = false;
+    }
+  });
+  
+  const accordionRoot = document.getElementById("accordion-root");
+  const accordionTrinhDuThaoRoot = document.getElementById("accordion-trinhduthao-root");
+  const duThaoTabBtn = document.getElementById("nav-duthao-tab");
+  const trinhDuThaoTabBtn = document.getElementById("nav-trinhduthao-tab");
+
+  // Hàm render chung cho cả 2 tab: toàn bộ data-* gom tại .btn-group cha
+  function renderAccordionList(container, parentId, list, isDuThaoTab) {
+    container.innerHTML = "";
+
+    if (!list || list.length === 0) {
+      container.innerHTML = `<p class="text-muted mt-3">${
+        isDuThaoTab ? "Chưa có dự thảo nào." : "Chưa có dự thảo nào đang trình."
+      }</p>`;
+      return;
+    }
+
+    list.forEach((item) => {
+      const collapseId = `collapse-${item.id}`;
+      const headingId = `heading-${parentId}-${item.id}`;
+      const dateStr = new Date(item.dateCreated).toLocaleDateString("vi-VN", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      });
+
+      const actionButtons = isDuThaoTab
+        ? `
+          <div class="btn-group btn-group-sm ms-2 flex-shrink-0" role="group"
+               data-id="${item.id}"
+               data-name="${item.name}">
+            <button type="button"
+                    class="btn btn-outline-primary border-0 btn-trinh-duthao"
+                    aria-label="Trình dự thảo">
+              <i class="bi bi-arrow-right"></i>        
+            </button>
+            <button type="button"
+                    class="btn btn-outline-warning btn-sua-duthao"
+                    aria-label="Sua du thao">
+              <i class="bi bi-wrench-adjustable"></i>
+            </button>
+            <button type="button"
+                    class="btn btn-outline-danger btn-xoa-duthao"
+                    aria-label="Xoa du thao">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        `
+        : `
+          <div class="btn-group btn-group-sm ms-2 flex-shrink-0" role="group"
+               data-id="${item.id}"
+               data-name="${item.name}">
+            <button type="button"
+                    class="btn btn-warning btn-thuhoi-duthao"
+                    aria-label="Thu hoi du thao">
+              <i class="bi bi-arrow-left"></i>
+            </button>
+            <button type="button"
+                    class="btn btn-success btn-xuatfile-duthao"
+                    aria-label="Xuat file">
+              <i class="bi bi-file-earmark-excel"></i>
+            </button>
+          </div>
+        `;
+
+      const accordionItem = document.createElement("div");
+      accordionItem.className = "accordion-item mb-2 border rounded";
+      accordionItem.innerHTML = `
+        <div class="d-flex align-items-center justify-content-between pe-2 bg-light rounded-top">
+          <h2 class="accordion-header flex-grow-1 mb-0" id="${headingId}">
+            <button id="${item.id}"
+                    class="accordion-button collapsed bg-transparent shadow-none"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#${collapseId}"
+                    aria-expanded="false"
+                    aria-controls="${collapseId}">
+              <span class="fw-bold me-3">${item.name}</span>
+              <span class="badge bg-secondary me-2">
+                <i class="bi bi-clock-history"></i>
+                ${dateStr}
+              </span>
+              <span class="badge bg-info text-dark" 
+                    data-badge-id="${item.id}"
+                    aria-label="@Html.DisplayNameFor(m => NghiPhepModel.UsersJoin)">
+                      <i class="bi bi-people-fill"></i> ${item.usersJoin}
+              </span>
+            </button>
+          </h2>
+          ${actionButtons}
+        </div>
+        <div id="${collapseId}"
+             class="accordion-collapse collapse"
+             aria-labelledby="${headingId}"
+             data-bs-parent="#${parentId}">
+          <div class="accordion-body">
+            <p class="mb-0 text-muted">Danh sách CBCS trong dự thảo (ID: ${item.id}) sẽ hiển thị tại đây.</p>
+            <div class="table-responsive border-top border-bottom" style="max-height: 65vh; width:100%; overflow-y:auto;">
+            <table class="table">
+              <thead class="sticky-top table-light shadow-sm">
+                <tr>
+                  <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.UserId)</th>
+                  <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.UserName)</th>
+                  <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.PlaceOfOrigin)</th>
+                  <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.Rank)</th>
+                  <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.Role)</th>
+                  <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.PlaceToLeave)</th>
+                  <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.Department)</th>
+                  <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.Reason)</th>
+                  <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.DateStartLeaving)</th>
+                  <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.NumberOfDaysLeave)</th>
+                  <th>@Html.DisplayNameFor(m => ChiTietNghiPhepModel.DaysRemain)</th>
+                  <th colspan="2">Tuy chon</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            </div>
+          </div>
+        </div>
+      `;
+      container.appendChild(accordionItem);
+    });
+  }
+
+  async function loadDanhSachDuThao() {
+    try {
+      const res = await fetch("/NghiPhep/GetByState?state=0");
+      if (!res.ok) throw new Error("Không thể tải danh sách dự thảo.");
+      const list = await res.json();
+      renderAccordionList(accordionRoot, "accordion-root", list, true);
+    } catch (err) {
+      showToast("danger", { header: "Lỗi tải dữ liệu", body: err.message });
+    }
+  }
+
+  async function loadTrinhDuThao() {
+    try {
+      const res = await fetch("/NghiPhep/GetByState?state=1");
+      if (!res.ok) throw new Error("Không thể tải danh sách trình dự thảo.");
+      const list = await res.json();
+      renderAccordionList(accordionTrinhDuThaoRoot, "accordion-trinhduthao-root", list, false);
+    } catch (err) {
+      showToast("danger", { header: "Lỗi tải dữ liệu", body: err.message });
+    }
+  }
+
+  // Event delegation cho các nút trong tab Trình dự thảo (đọc data-* từ .btn-group cha)
+  accordionTrinhDuThaoRoot.addEventListener("click", async (e) => {
+    const actionBtn = e.target.closest("button");
+    if (!actionBtn) return;
+
+    const btnGroup = actionBtn.closest(".btn-group");
+    if (!btnGroup) return;
+
+    const id = Number(btnGroup.dataset.id);
+    const name = btnGroup.dataset.name;
+
+    // 1. Nút Thu hồi dự thảo
+    if (actionBtn.classList.contains("btn-thuhoi-duthao")) {
+      actionBtn.disabled = true;
+
+      try {
+        const res = await fetch(`/NghiPhep/ThuHoiDuThao?id=${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id })
+        });
+
+        if (!res.ok) throw new Error("Không thể thu hồi dự thảo.");
+
+        showToast("success", {
+          header: "Đã thu hồi",
+          body: `Đã thu hồi <strong>${name}</strong> về mục Dự thảo.`
+        });
+
+        await loadTrinhDuThao();
+      } catch (err) {
+        actionBtn.disabled = false;
+        showToast("danger", { header: "Lỗi", body: err.message });
+      }
+      return;
+    }
+
+    // 2. Nút Xuất file Excel
+    if (actionBtn.classList.contains("btn-xuatfile-duthao")) {
+      alert("Xuat file");
+    }
+  });
+
+  // Event delegation xử lý các nút trong tab Dự thảo (đọc data-* từ .btn-group cha)
+  accordionRoot.addEventListener("click", async (e) => {
+    const actionBtn = e.target.closest("button");
+    if (!actionBtn) return;
+
+    const btnGroup = actionBtn.closest(".btn-group");
+    if (!btnGroup) return;
+
+    const id = Number(btnGroup.dataset.id);
+    const name = btnGroup.dataset.name;
+
+    // 1. Xử lý nút Trình dự thảo (State -> 1)
+    if (actionBtn.classList.contains("btn-trinh-duthao")) {
+      actionBtn.disabled = true;
+
+      try {
+        const res = await fetch("/NghiPhep/TrinhDuThao", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id })
+        });
+
+        if (!res.ok) throw new Error("Không thể trình dự thảo.");
+
+        showToast("success", {
+          header: "Thành công",
+          body: `Đã trình dự thảo <strong>${name}</strong>.`
+        });
+
+        await loadDanhSachDuThao();
+      } catch (err) {
+        actionBtn.disabled = false;
+        showToast("danger", { header: "Lỗi", body: err.message });
+      }
+      return;
+    }
+
+    // 2. Xử lý nút Sửa dự thảo
+    if (actionBtn.classList.contains("btn-sua-duthao")) {
+      const res = await fetch(`/ChiTietNghiPhep/GetByIdForAdjust/?id=${id}`);
+      const data = await res.json();
+      console.log(data);
+
+      const tbody = modalSuaDuThao.querySelector("tbody")
+      tbody.innerHTML = data.res.map(user => 
+        `
+          <tr>
+            <td><input type=checkbox class="form-check-input" value="${user.userId}"/></td>
+            <td>${user.userId}</td>
+            <td class="w-25">${user.userName}</td>
+            <td>${user.reason}</td>
+            <td>${user.dateStartLeaving}</td>
+            <td>${user.numberOfDaysLeave}</td>
+            <td>${user.daysRemain}</td>
+          </tr>
+        `).join("");
+      showModal(modalSuaDuThao);
+      
+      <!-- submit sua du thao --!>
+      document.getElementById("submit-sua-duthao").onclick = async (e) => {
+        const usersId = Array.from(modalSuaDuThao.querySelectorAll("tbody input[type='checkbox']"))
+          .filter(cb => cb.checked == true)
+          .map(cb => cb.value);
+
+        const form = modalSuaDuThao.querySelector("form");
+        const formData = Object.fromEntries(new FormData(form));
+
+        console.log(form);
+        console.log(formData);
+        console.log(usersId);
+        
+        const res = await fetch("ChiTietNghiPhep/UpdateNullableField", {
+          method: "PUT",
+          headers: {"Content-Type": "application/json"},
+
+          body: JSON.stringify({
+            usersId: usersId,
+            nghiPhepId: id,
+            formData: formData
+          })
+        });
+
+        if (!res.ok)
+        {
+          showToast("danger", { 
+                                header: "Lỗi", 
+                                body: `Vui long chon it nhat <span class="fw-bold text-decoration-underline text-danger">01</span> CBCS de cap nhat`
+                              }
+          );
+        }
+        <!-- uncheck --!>
+        modalSuaDuThao.querySelector("input[role='root']").checked = false;
+        uncheck([...modalSuaDuThao.querySelectorAll("tbody input[type='checkbox']")]);
+
+        const data = await res.json();
+        console.log(data);
+
+        showToast("success", { 
+                              header: "Cap nhat thanh cong", 
+                              body: `<span class="fw-bold text-success">Cap nhat</span> thong tin nghi phep`
+                             }
+        );
+
+        };
+    }
+
+    // 3. Xử lý nút Xóa khỏi Database
+    if (actionBtn.classList.contains("btn-xoa-duthao")) {
+      if (!confirm(`Bạn có chắc muốn xóa dự thảo "${name}" không?`)) 
+      {
+        showToast("info", {
+          header: "Hoan tac vu",
+          body: `Hoãn xóa Dự thảo <span class="fw-bold text-decoration-underline">${name}</span>`
+        });
+        return;
+      }
+      actionBtn.disabled = true;
+
+      try {
+        const res = await fetch(`/NghiPhep/DeleteDuThao?id=${id}`, 
+        {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id })
+        });
+
+        if (!res.ok) throw new Error("Không thể xóa dự thảo.");
+
+        showToast("success", {
+          header: "Đã xóa",
+          body: `Đã xóa dự thảo <strong>${name}</strong>.`
+        });
+
+        await loadDanhSachDuThao();
+      } catch (err) {
+        actionBtn.disabled = false;
+        showToast("danger", { header: "Lỗi", body: err.message });
+      }
+    }
+  });
+
+  duThaoTabBtn.addEventListener("shown.bs.tab", async () => {
+    await loadDanhSachDuThao();
+  });
+
+  trinhDuThaoTabBtn.addEventListener("shown.bs.tab", () => {
+    loadTrinhDuThao();
+  });
+
+  submitThemDuThao.addEventListener("click", async () => {
+    const usersId = Array.from(selectedUserIds);
+
+    const inputs = Array.from(modalThemDuThao.querySelectorAll("input"));
+    const inputChecked = inputs.filter(i => i.checked);
+    const nghiPhepId = inputChecked.map(i => i.value);
+
+    // no one is choosed
+    if (inputChecked.length === 0)
+    {
+      const message = 
+        {
+          header: `Loi them vao Du thao`,
+          body: `Vui long chon it nhat <span class="fw-bold text-decoration-underline text-danger">01</span> Du thao`
+        };
+      showToast("danger", message);
+      return;
+    }
+    
+    const message = 
+      {
+        header: `Them vao Du thao`,
+        body: `Da them vao Du thao`
+      };
+    showToast("success", message);
+    hideModal(modalThemDuThao);
+
+    // Reset toàn bộ trạng thái đã chọn
+    selectedUserIds.clear();
+    syncSelectionUI();
+
+    const res = await fetch("/ChiTietNghiPhep/Add",
+    {
+      method: "POST",
+      headers: 
+        {
+          "Content-Type": "application/json"
+        },
+      body: JSON.stringify({
+          usersId: usersId,
+          nghiPhepId: nghiPhepId
+        })
+    });
+    const data = await res.json();
+
+    console.log(res);
+    console.log(data);
+  });
+
+  // Hien Chi tiet nghi phep cua 1 Du thao
+  document.addEventListener("click", async function (e) {
+    const btn = e.target.closest(".accordion-button");
+    if (btn) {
+      if (btn.getAttribute("aria-expanded") == "true")
+      {
+        const res = await fetch(`/ChiTietNghiPhep/GetById/?id=${btn.id}`);
+        const data = await res.json();
+
+        const collapse = document.getElementById("collapse-" + btn.id);
+        const table = collapse.querySelector("table");
+        var newBody = document.createElement("tbody");
+
+        data.res.forEach((ctnp) => {
+          var row = newBody.insertRow();
+          row.style.fontSize = "0.7rem";
+          Object.values(ctnp).forEach((val) => {
+            var cell = row.insertCell();
+            cell.textContent = val;
+          });
+          var btnGroup = row.insertCell();
+
+          btnGroup.innerHTML = `
+            <div class="btn-group btn-group-sm" 
+              role="group"
+              data-user-id="${ctnp.userId}"
+              data-user-name="${ctnp.userName}"
+              data-nghi-phep-id="${btn.id}"
+              data-nghi-phep-name="${btn.querySelector("span").textContent}">
+                <button type="button"
+                        class="btn btn-sm btn-outline-primary"
+                        data-action="chuyen">Chuyen Du thao</button>
+                <button type="button"
+                        class="btn btn-sm btn-outline-danger"
+                        data-action="xoa"
+                        aria-label="Xoa">
+                        <i class="bi bi-trash"></i>
+                </button>
+            </div>          
+            `;
+        });
+        table.querySelector("tbody").replaceWith(newBody);
+      }
+    }
+  });
+
+  document.addEventListener("click", async (e) => {
+    const actionBtn = e.target.closest("button[data-action]");
+    if (!actionBtn) return;
+
+    const btnGroup = actionBtn.closest(".btn-group");
+    if (!btnGroup) return;
+
+    const { userId, userName, nghiPhepId, nghiPhepName } = btnGroup.dataset;
+    const action = actionBtn.dataset.action;
+
+    if (action === "chuyen") {
+      const res = await fetch("/NghiPhep/GetByState?state=0");
+      const data = await res.json();
+
+      const tbody = modalChuyenDuThao.querySelector("tbody");
+      tbody.innerHTML = data.filter(dt => dt.id != nghiPhepId).map(dt => 
+      `
+        <tr>
+          <td class="d-flex align-items-center justify-content-between gap-2">
+            <span>${dt.name}</span>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" class="btn btn-outline-warning p-1" value="${dt.id}">
+                <i class="bi bi-arrow-right"></i>        
+              </button>
+              <span class="badge rounded-pill bg-secondary">
+                <i class="bi bi-people-fill"></i> ${dt.usersJoin}
+              </span>
+            </div>        
+          </td>
+        </tr>
+      `).join("");
+
+      showModal(modalChuyenDuThao);
+      
+      [...tbody.querySelectorAll("button")].forEach(btn => btn.addEventListener("click", async () => {
+        const res = await fetch(`/ChiTietNghiPhep/MoveTo?userId=${userId}&nghiPhepId=${nghiPhepId}&destNghiPhepId=${btn.value}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+              userId: userId,
+              nghiPhepId: nghiPhepId,
+              destNghiPhepId: btn.value
+            })
+        });
+
+        if (!res.ok)
+        {
+          const errorMessage = 
+            {
+              header: `Chuyen du thao that bai`,
+              body: `<span class="text-danger fw-bold">${userName}</span> da co trong Du thao`
+            };
+          showToast("danger", errorMessage); 
+          return;
+        }
+        const moveResult = await res.json();
+        const currentBadge = document.querySelector(`[data-badge-id='${nghiPhepId}']`);
+        const destBadge = document.querySelector(`[data-badge-id='${btn.value}']`);
+
+        if (currentBadge) currentBadge.innerHTML = `<i class="bi bi-people-fill"></i> ${moveResult.currentUsersJoin}`;
+        if (destBadge) destBadge.innerHTML = `<i class="bi bi-people-fill"></i> ${moveResult.destUsersJoin}`;
+
+        const row = actionBtn.closest("tr");
+        if (row) row.remove();
+
+        const message = 
+          {
+            header: `Chuyen sang Du thao`,
+            body: `Da chuyen <span class="text-success fw-bold">${userName}</span> sang Du thao`
+          };
+        showToast("success", message);
+        hideModal(modalChuyenDuThao);
+      }));
+      return;
+    }
+
+    if (action === "xoa") {
+      try {
+        const res = await fetch(`/ChiTietNghiPhep/DeleteById?userId=${userId}&nghiPhepId=${nghiPhepId}`, {
+          method: "DELETE",
+          headers: 
+            {
+              "Content-Type": "application/json"
+            },
+          body: JSON.stringify({
+              userId: userId,
+              nghiPhepId: nghiPhepId
+            })
+        });
+
+        if (!res.ok) throw new Error(`Không thể xóa <b>${userName}</b> khoi dự thảo.`);
+
+        showToast("success", {
+          header: "Đã xóa",
+          body: `Đã xóa <b>${userName}</b> khoi dự thảo <span class="fw-bold text-success">${nghiPhepName}</span>.`
+        });
+
+        const row = actionBtn.closest("tr");
+        const accordionItem = actionBtn.closest(".accordion-item");
+
+        if (row) row.remove();
+
+        if (accordionItem) {
+          const tbody = accordionItem.querySelector("tbody");
+          const badge = accordionItem.querySelector(".badge.bg-info.text-dark");
+          if (badge && tbody) {
+            badge.innerHTML = `<i class="bi bi-people-fill"></i> ${tbody.rows.length}`;
+          }
+        }
+      } catch (err) {
+        showToast("danger", {
+          header: "Lỗi",
+          body: err.message
+        });
+      }    
+      return;
+    }
+  });
+
+  modalSuaDuThao.addEventListener("show.bs.modal", () => {
+    const rootCheck = modalSuaDuThao.querySelector("input[role='root']");
+    if (rootCheck) rootCheck.checked = false;
+  });
+
+  modalSuaDuThao.querySelector("input[role='root']").addEventListener("change", (e) => {
+    modalSuaDuThao.querySelectorAll("tbody input[type='checkbox']").forEach(
+      cb => cb.checked = e.target.checked
+    );
+  });
+    
+</script>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            dataTableInstance = $('#my-table').DataTable({
+                columnDefs: [
+                    { orderable: false, targets: 0 }
+                ],
+                order: [[1, 'asc']],
+                language: {
+                    search: "Tìm kiếm:",
+                    lengthMenu: "Hiển thị _MENU_ dòng",
+                    info: "Đang xem _START_ đến _END_ trong tổng số _TOTAL_ mục",
+                    infoEmpty: "Không có dữ liệu",
+                    infoFiltered: "(lọc từ _MAX_ mục)",
+                    zeroRecords: "Không tìm thấy kết quả phù hợp",
+                    paginate: {
+                        first: "Đầu",
+                        last: "Cuối",
+                        next: "Sau",
+                        previous: "Trước"
+                    }
+                },
+                initComplete: function () {
+                    var api = this.api();
+                    var column = api.column(3); // Cột thứ 4 (Đơn vị) có index là 3
+                    
+                    // Tạo thẻ select với class của Bootstrap
+                    var select = $('<select id="filter-don-vi" class="form-select form-select-sm d-inline-block w-auto ms-2"><option value="">-- Tất cả Đơn vị --</option></select>')
+                        .on('change', function () {
+                            var val = $.fn.dataTable.util.escapeRegex($(this).val());
+                            column.search(val ? '^' + val + '$' : '', true, false).draw();
+                        });
+
+                    // Lấy danh sách dữ liệu duy nhất từ cột Đơn vị và sắp xếp A-Z
+                    column.data().unique().sort().each(function (d, j) {
+                        var text = $('<div>').html(d).text().trim();
+                        if (text !== '') {
+                            select.append('<option value="' + text + '">' + text + '</option>');
+                        }
+                    });
+
+                    // Tạo nút Reset bộ lọc
+                    var resetBtn = $('<button type="button" id="btn-reset-filter" class="btn btn-sm btn-outline-secondary ms-2" title="Xóa bộ lọc"><i class="bi bi-arrow-counterclockwise"></i> Reset</button>')
+                        .on('click', function () {
+                            select.val('');           // Reset thẻ <select> về mặc định
+                            api.search('');           // Xóa từ khóa ở ô <input> Tìm kiếm
+                            column.search('');        // Xóa bộ lọc cột Đơn vị
+                            api.draw();               // Vẽ lại bảng dữ liệu ban đầu
+                        });
+
+                    var container = $(api.table().container());
+                    var lengthContainer = container.find('.dt-length, #my-table_length');
+                    var filterContainer = container.find('.dt-search, #my-table_filter');
+
+                    // Căn chỉnh khối Tìm kiếm theo thứ tự: Input -> Select -> Reset
+                    filterContainer.addClass('d-inline-flex align-items-center flex-wrap gap-2 ms-3');
+                    filterContainer.append(
+                        $('<label class="ms-2 d-inline-flex align-items-center mb-0">Đơn vị: </label>').append(select)
+                    );
+                    filterContainer.append(resetBtn);
+
+                    // Đưa toàn bộ khối Tìm kiếm + Select + Reset nằm sát ngay bên cạnh select "Hiển thị _MENU_ dòng"
+                    lengthContainer.addClass('d-inline-flex align-items-center flex-wrap gap-2');
+                    lengthContainer.parent().addClass('d-flex align-items-center justify-content-start flex-wrap gap-3 mb-2');
+                    lengthContainer.after(filterContainer);
+                }
+            });
+
+            // Đồng bộ lại trạng thái checkbox mỗi khi DataTables lọc, tìm kiếm hoặc chuyển trang
+            dataTableInstance.on('draw', function () {
+                syncSelectionUI();
+            });
+        });
+    </script>
+}

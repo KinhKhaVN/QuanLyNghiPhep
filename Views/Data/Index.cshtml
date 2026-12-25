@@ -1,0 +1,240 @@
+﻿@model List<app.Models.UserModel>
+@using System.Reflection
+@using System.Text.Json
+@using System.ComponentModel.DataAnnotations
+
+@{
+    ViewData["Title"] = "Data";
+    var users = @Model;
+    var props = typeof(UserModel).GetProperties()
+      .Where(p => p.IsDefined(typeof(DisplayAttribute), false))
+      .ToList();
+
+    foreach (var user in users)
+    {
+      if (user.Role == "Chiến sĩ") 
+      {
+        user.DaysCanLeave = 10;
+      }
+      else 
+      {
+        user.DaysCanLeave = 15 + ((DateTime.Now.Year - user.DateJoin.Year) / 5);
+      }
+    }
+
+    foreach (var user in users)
+    {
+      @user.DaysCanLeave<span> - </span>
+    }
+}
+
+@{
+  @*var leaveStat = users
+                  .ToDictionary(
+                    u => u.Id,
+                    u => new
+                      {
+                        leaveCount = u.NghiPhep.Count,
+                        totalLeaveDays = u.NghiPhep.Sum(np => np.SoNgayNghi)
+                      }
+                  );
+  *@
+}
+
+<div class="text-center">
+    <h1 class="display-4">Data</h1>
+</div>
+
+<div class = "table-responsive" style = "max-height: 65vh; width:100%; overflow-y:auto;">
+    <table id = "data-table" 
+           class = "table table-bordered table-striped table-hover w-100 align-middle "
+    >
+      <thead class = "table-primary sticky-top text-center align-middle">
+        <tr >
+          <th scope = "col"> STT </th>
+          <th scope = "col"> @Html.DisplayNameFor(m => users[0].Id)</th>
+          <th scope = "col"> @Html.DisplayNameFor(m => users[0].Name)</th>
+          <th scope = "col"> @Html.DisplayNameFor(m => users[0].Birthday)</th>
+          <th scope = "col"> @Html.DisplayNameFor(m => users[0].DateJoin)</th>
+          <th scope = "col"> @Html.DisplayNameFor(m => users[0].PlaceOfOrigin)</th>
+          <th scope = "col"> @Html.DisplayNameFor(m => users[0].PlaceOfResidence)</th>
+          <th scope = "col"> @Html.DisplayNameFor(m => users[0].Rank)</th>
+          <th scope = "col"> @Html.DisplayNameFor(m => users[0].Role)</th>
+          <th scope = "col"> @Html.DisplayNameFor(m => users[0].Department)</th>
+          <th scope = "col"> @Html.DisplayNameFor(m => users[0].NationalId)</th>
+          <th scope = "col"> @Html.DisplayNameFor(m => users[0].Nationality)</th>
+          <th scope = "col"> @Html.DisplayNameFor(m => users[0].DaysCanLeave)</th>
+          <th scope = "col"> @Html.DisplayNameFor(m => users[0].DaysHaveLeave)</th>
+        </tr>
+      </thead>
+      <tbody>
+        @{
+          int stt = 1;
+          @foreach (var user in users)
+          {
+            <tr data-user-id="@user.Id">
+              <td class = "text-center"> @(stt++) </td>
+              <td>@Html.DisplayFor(m => user.Id)</td>
+              <td> @Html.DisplayFor(m => user.Name)</td>
+              <td> @Html.DisplayFor(m => user.Birthday)</td>
+              <td> @Html.DisplayFor(m => user.DateJoin)</td>
+              <td> @Html.DisplayFor(m => user.PlaceOfOrigin)</td>
+              <td> @Html.DisplayFor(m => user.PlaceOfResidence)</td>
+              <td> @Html.DisplayFor(m => user.Rank)</td>
+              <td> @Html.DisplayFor(m => user.Role)</td>
+              <td> @Html.DisplayFor(m => user.Department)</td>
+              <td> @Html.DisplayFor(m => user.NationalId)</td>
+              <td> @Html.DisplayFor(m => user.Nationality)</td>
+              <td> @Html.DisplayFor(m => user.DaysCanLeave)</td>
+              <td> @Html.DisplayFor(m => user.DaysHaveLeave)</td>
+            </tr>
+          }
+        }
+      </tbody>
+
+    </table>
+</div>
+
+<!-- Declare Modal -->
+    <div id="my-modal" class="modal fade" role="dialog" tabindex="-1" data-bs-keyboard="true"  >
+      <div class="modal-dialog modal-dialog-scrollable "> <!-- Type -->
+        <!-- Modal Content -->
+        <div class="modal-content">
+          <div class="modal-header bg-info">
+            <div>
+              <h5 class="modal-title"> Modal Title </h5>
+            </div>
+          </div>
+          <!-- Modal Body -->
+          <div class="modal-body d-flex flex-column">
+            <p> Modal body </p>
+          </div>
+          <!-- Modal Footer -->
+          <div class="modal-footer bg-warning bg-opacity-10 d-flex flex-row justify-content-between">
+            <table class="table table-sm border-dark border-opacity-25 text-center small w-auto m-0"  style="--bs-table-bg: transparent;">
+              <thead text-center>
+                <tr>
+                  <th> So luot nghi </th>
+                  <th> So ngay nghi </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr >
+                  <td id="leave-count"> Test </td>
+                  <td id="total-leave-days"> Test </td>
+                </tr>
+              </tbody>
+            </table>
+            <button type="button"
+                    class="btn btn-default bg-danger text-white"
+                    data-bs-dismiss="modal">
+              Close
+            </button >
+          </div>
+        </div>
+      </div>
+    </div>
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const modalElement = document.getElementById("my-modal");
+            const modalBody = modalElement.getElementsByClassName("modal-body")[0];
+            const modalFooter = modalElement.getElementsByClassName("modal-footer")[0];
+
+            const headers = document.getElementsByTagName("th");
+            const rows = document.querySelectorAll("#data-table tbody tr");
+
+            @*const leaveStat = @Html.Raw(Json.Serialize(leaveStat));*@
+            const leaveCount = document.getElementById("leave-count");
+            const totalLeaveDays = document.getElementById("total-leave-days");
+
+            modalElement.addEventListener("hidden.bs.modal", () =>{
+                modalBody.replaceChildren();
+              });
+
+            rows.forEach((row) => {
+                row.style.cursor = "pointer"; 
+                row.addEventListener("click", () => {
+                    index = 0
+                    const cells = row.querySelectorAll("td");
+                    cells.forEach((cell) => {
+                      const div = document.createElement("div");
+                      const label = document.createElement("span");
+                      const para = document.createElement("p");
+                      const hr = document.createElement("hr");
+
+                      div.classList.add("d-flex", "flex-row", "justify-content-between");
+                      label.classList.add("fw-bold");
+                      para.classList.add("text-end", "mb-0");
+
+                      copyTextContent(label, headers[index++]);
+                      copyTextContent(para, cell);
+
+                      div.append(label, para);
+                      modalBody.append(div, hr);
+                    });
+
+                    const userId = row.dataset.userId;
+                    @*const stat = leaveStat[userId];
+                    leaveCount.textContent = stat.leaveCount;
+                    totalLeaveDays.textContent = stat.totalLeaveDays;*@
+                    showModal(modalElement);
+                });
+            });
+        });
+
+        
+        $(document).ready(function () {
+            $('#data-table').DataTable({
+                columnDefs: [
+                    { orderable: false, targets: 0 }
+                ],
+                order: [[1, 'asc']],
+                language: {
+                    search: "Tìm kiếm:",
+                    lengthMenu: "Hiển thị _MENU_ dòng",
+                    info: "Đang xem _START_ đến _END_ trong tổng số _TOTAL_ mục",
+                    infoEmpty: "Không có dữ liệu",
+                    infoFiltered: "(lọc từ _MAX_ mục)",
+                    zeroRecords: "Không tìm thấy kết quả phù hợp",
+                    paginate: {
+                        first: "Đầu",
+                        last: "Cuối",
+                        next: "Sau",
+                        previous: "Trước"
+                    }
+                },
+                initComplete: function () {
+                  var column = this.api().column(9); // Cột thứ 4 (Đơn vị) có index là 3
+                  
+                  // Tạo thẻ select với class của Bootstrap
+                  var select = $('<select class="form-select form-select-sm d-inline-block w-auto ms-2"><option value="">-- Tất cả Đơn vị --</option></select>')
+                      .on('change', function () {
+                          // Escape các ký tự đặc biệt như dấu gạch ngang (-) trong C2-D2-E09
+                          var val = $.fn.dataTable.util.escapeRegex($(this).val());
+                          // Tìm kiếm chính xác giá trị được chọn
+                          column.search(val ? '^' + val + '$' : '', true, false).draw();
+                      });
+
+                  // Lấy danh sách dữ liệu duy nhất từ cột Đơn vị và sắp xếp A-Z
+                  column.data().unique().sort().each(function (d, j) {
+                      // Loại bỏ thẻ HTML (nếu có) để lấy text thuần
+                      var text = $('<div>').html(d).text().trim();
+                      if (text !== '') {
+                          select.append('<option value="' + text + '">' + text + '</option>');
+                      }
+                  });
+
+                  // Chèn dropdown vào ngay bên cạnh ô "Tìm kiếm" mặc định của DataTables
+                  var container = $(this.api().table().container());
+                  var filterContainer = container.find('.dt-search');
+
+                  filterContainer.prepend(
+                      $('<label class="me-3">Đơn vị: </label>').append(select)
+                  );
+    }
+            });
+        });
+    </script>
+}
+

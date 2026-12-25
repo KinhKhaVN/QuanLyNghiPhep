@@ -1,0 +1,64 @@
+﻿@{
+    ViewData["Title"] = "Setting";
+}
+
+<div class="text-center">
+    <h1 class="display-4 text-info">Setting</h1>
+</div>
+
+<div id = "setting-container" class = "align-content-center d-flex justify-content-center ">
+  <div class = "row ">
+
+    <div class="col m-3">
+      <div class="p-3">
+        <h3>Theme</h3>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" value="" id="dark-mode"
+                 onclick = "ToggleDarkMode()" >
+          <label class="form-check-label" for="dark-mode">Dark mode</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="col m-3">
+      <div class="p-3">
+        <h3> Ngay nghi </h3>
+        <label class="form-check-label" for="dark-mode"> Chien si: <span id = "range-value"> </span> </label>
+        <input id="range-input"
+               type = "range"
+               oninput=HandleDaysCanLeave(this)
+               value=10
+               min="0"
+               max = "20"/>
+      </div>
+    </div>
+  </div >
+</div>
+
+<script>
+  const parent = document.getElementById("setting-container");
+  const children = parent.getElementsByClassName("col");
+
+  const rangeInput = document.getElementById("range-input");
+  const rangeOutput = document.getElementById("range-value");
+
+  rangeOutput.textContent = rangeInput.value;
+
+  for (let child of children)
+    child.classList.add("border", "rounded");
+</script>
+
+<!-- functions --!>
+<script>
+  function ToggleDarkMode()
+  {
+    const body = document.body;
+    body.classList.toggle("dark-mode");
+  }
+
+  function HandleDaysCanLeave(event)
+  {
+    document.getElementById("range-value").textContent = event.value;
+  }
+</script>
+

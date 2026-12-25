@@ -1,0 +1,70 @@
+﻿@model System.Data.DataTable
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+@{
+  Dictionary<string, int> data = new Dictionary<string, int>();
+
+  foreach (System.Data.DataRow row in Model.Rows)
+  {
+    if (data.ContainsKey(row["Đơn vị"].ToString()))
+      data[row["Đơn vị"].ToString()] += 1;
+    else
+      data[row["Đơn vị"].ToString()] = 1;
+  }
+}
+
+<div class="text-center">
+    <h1 class="display-4">Dashboard</h1>
+    Key - Values: <strong>@data.Count()</strong> pairs
+</div>
+
+<div class = "container align-content-center d-flex justify-content-center"> 
+  <div class = "col"> 
+    <canvas id = "pie-chart" > </canvas>
+  </div>
+  <div class = "col"> 
+    <canvas id = "bar-chart" > </canvas>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"> </script>
+
+<script>
+  const pieChart = document.getElementById('pie-chart');
+  const barChart = document.getElementById('bar-chart');
+  const barChartRank = document.getElementById('bar-chart-rank');
+
+  charts = [pieChart, barChart]
+  types = ['pie', 'bar']
+
+  const config = 
+  {
+    charts: charts,
+    types: types
+  }
+
+  for (i = 0; i < charts.length; i++)
+  {
+    new Chart(config.charts[i], {
+      type: config.types[i],
+      data: {
+        labels: @Html.Raw(Json.Serialize(data.Keys)),
+        datasets: [{
+          label: 'Quan so',
+          data: @Html.Raw(Json.Serialize(data.Values)),
+          borderWidth: 3
+        }]
+      },
+      options: {
+        scales: {
+          y: {
+            beginAtZero: true
+          }
+        }
+      }
+    }); 
+  }
+</script>
