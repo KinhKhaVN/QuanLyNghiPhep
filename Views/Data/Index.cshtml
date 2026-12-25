@@ -6,26 +6,6 @@
 @{
     ViewData["Title"] = "Data";
     var users = @Model;
-    var props = typeof(UserModel).GetProperties()
-      .Where(p => p.IsDefined(typeof(DisplayAttribute), false))
-      .ToList();
-
-    foreach (var user in users)
-    {
-      if (user.Role == "Chiến sĩ") 
-      {
-        user.DaysCanLeave = 10;
-      }
-      else 
-      {
-        user.DaysCanLeave = 15 + ((DateTime.Now.Year - user.DateJoin.Year) / 5);
-      }
-    }
-
-    foreach (var user in users)
-    {
-      @user.DaysCanLeave<span> - </span>
-    }
 }
 
 @{
@@ -41,8 +21,14 @@
   *@
 }
 
-<div class="text-center">
+<div class="d-flex flex-row align-items-center justify-content-between">
     <h1 class="display-4">Data</h1>
+    <button class="btn btn-primary"
+            type="button"
+            onclick="updateTable(document.getElementById('data-table'), null)"
+            >
+      Cap nhat So ngay co the nghi
+    </button>
 </div>
 
 <div class = "table-responsive" style = "max-height: 65vh; width:100%; overflow-y:auto;">
@@ -51,7 +37,6 @@
     >
       <thead class = "table-primary sticky-top text-center align-middle">
         <tr >
-          <th scope = "col"> STT </th>
           <th scope = "col"> @Html.DisplayNameFor(m => users[0].Id)</th>
           <th scope = "col"> @Html.DisplayNameFor(m => users[0].Name)</th>
           <th scope = "col"> @Html.DisplayNameFor(m => users[0].Birthday)</th>
@@ -69,24 +54,22 @@
       </thead>
       <tbody>
         @{
-          int stt = 1;
           @foreach (var user in users)
           {
-            <tr data-user-id="@user.Id">
-              <td class = "text-center"> @(stt++) </td>
-              <td>@Html.DisplayFor(m => user.Id)</td>
-              <td> @Html.DisplayFor(m => user.Name)</td>
+            <tr data-user-id="@user.Id" class="@(user.DaysHaveLeave >= user.DaysCanLeave ? "cannot-leave" : "")">
+              <td> @Html.DisplayFor(m => user.Id)</td>
+              <td class="text-start"> @Html.DisplayFor(m => user.Name)</td>
               <td> @Html.DisplayFor(m => user.Birthday)</td>
               <td> @Html.DisplayFor(m => user.DateJoin)</td>
-              <td> @Html.DisplayFor(m => user.PlaceOfOrigin)</td>
-              <td> @Html.DisplayFor(m => user.PlaceOfResidence)</td>
+              <td class="text-start"> @Html.DisplayFor(m => user.PlaceOfOrigin)</td>
+              <td class="text-start"> @Html.DisplayFor(m => user.PlaceOfResidence)</td>
               <td> @Html.DisplayFor(m => user.Rank)</td>
               <td> @Html.DisplayFor(m => user.Role)</td>
               <td> @Html.DisplayFor(m => user.Department)</td>
               <td> @Html.DisplayFor(m => user.NationalId)</td>
               <td> @Html.DisplayFor(m => user.Nationality)</td>
               <td> @Html.DisplayFor(m => user.DaysCanLeave)</td>
-              <td> @Html.DisplayFor(m => user.DaysHaveLeave)</td>
+              <td > @Html.DisplayFor(m => user.DaysHaveLeave)</td>
             </tr>
           }
         }
@@ -135,106 +118,127 @@
       </div>
     </div>
 @section Scripts {
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const modalElement = document.getElementById("my-modal");
-            const modalBody = modalElement.getElementsByClassName("modal-body")[0];
-            const modalFooter = modalElement.getElementsByClassName("modal-footer")[0];
-
-            const headers = document.getElementsByTagName("th");
-            const rows = document.querySelectorAll("#data-table tbody tr");
-
-            @*const leaveStat = @Html.Raw(Json.Serialize(leaveStat));*@
-            const leaveCount = document.getElementById("leave-count");
-            const totalLeaveDays = document.getElementById("total-leave-days");
-
-            modalElement.addEventListener("hidden.bs.modal", () =>{
-                modalBody.replaceChildren();
-              });
-
-            rows.forEach((row) => {
-                row.style.cursor = "pointer"; 
-                row.addEventListener("click", () => {
-                    index = 0
-                    const cells = row.querySelectorAll("td");
-                    cells.forEach((cell) => {
-                      const div = document.createElement("div");
-                      const label = document.createElement("span");
-                      const para = document.createElement("p");
-                      const hr = document.createElement("hr");
-
-                      div.classList.add("d-flex", "flex-row", "justify-content-between");
-                      label.classList.add("fw-bold");
-                      para.classList.add("text-end", "mb-0");
-
-                      copyTextContent(label, headers[index++]);
-                      copyTextContent(para, cell);
-
-                      div.append(label, para);
-                      modalBody.append(div, hr);
-                    });
-
-                    const userId = row.dataset.userId;
-                    @*const stat = leaveStat[userId];
-                    leaveCount.textContent = stat.leaveCount;
-                    totalLeaveDays.textContent = stat.totalLeaveDays;*@
-                    showModal(modalElement);
-                });
-            });
+  <!-- functions --!>
+  <script>
+    async function updateTable(table, data)
+    {
+      try {
+        const res = await fetch("/Data/UpdateDaysCanLeaveToLatest", {
+          method: "PUT",
         });
 
-        
-        $(document).ready(function () {
-            $('#data-table').DataTable({
-                columnDefs: [
-                    { orderable: false, targets: 0 }
-                ],
-                order: [[1, 'asc']],
-                language: {
-                    search: "Tìm kiếm:",
-                    lengthMenu: "Hiển thị _MENU_ dòng",
-                    info: "Đang xem _START_ đến _END_ trong tổng số _TOTAL_ mục",
-                    infoEmpty: "Không có dữ liệu",
-                    infoFiltered: "(lọc từ _MAX_ mục)",
-                    zeroRecords: "Không tìm thấy kết quả phù hợp",
-                    paginate: {
-                        first: "Đầu",
-                        last: "Cuối",
-                        next: "Sau",
-                        previous: "Trước"
-                    }
-                },
-                initComplete: function () {
-                  var column = this.api().column(9); // Cột thứ 4 (Đơn vị) có index là 3
-                  
-                  // Tạo thẻ select với class của Bootstrap
-                  var select = $('<select class="form-select form-select-sm d-inline-block w-auto ms-2"><option value="">-- Tất cả Đơn vị --</option></select>')
-                      .on('change', function () {
-                          // Escape các ký tự đặc biệt như dấu gạch ngang (-) trong C2-D2-E09
-                          var val = $.fn.dataTable.util.escapeRegex($(this).val());
-                          // Tìm kiếm chính xác giá trị được chọn
-                          column.search(val ? '^' + val + '$' : '', true, false).draw();
-                      });
+        if (!res.ok) throw new Error("Khong the cap nhat du lieu");
 
-                  // Lấy danh sách dữ liệu duy nhất từ cột Đơn vị và sắp xếp A-Z
-                  column.data().unique().sort().each(function (d, j) {
-                      // Loại bỏ thẻ HTML (nếu có) để lấy text thuần
-                      var text = $('<div>').html(d).text().trim();
-                      if (text !== '') {
-                          select.append('<option value="' + text + '">' + text + '</option>');
-                      }
+        showToast("success", {
+          header: "Thanh cong",
+          body: `<strong>Da cap nhat</strong> du lieu.`
+        });
+
+      } catch (err) {
+        showToast("danger", { header: "Lỗi", body: err.message });
+      }
+    }
+  </script>
+  <script>
+      document.addEventListener("DOMContentLoaded", function () {
+          const modalElement = document.getElementById("my-modal");
+          const modalBody = modalElement.getElementsByClassName("modal-body")[0];
+          const modalFooter = modalElement.getElementsByClassName("modal-footer")[0];
+
+          const headers = document.getElementsByTagName("th");
+          const rows = document.querySelectorAll("#data-table tbody tr");
+
+          @*const leaveStat = @Html.Raw(Json.Serialize(leaveStat));*@
+          const leaveCount = document.getElementById("leave-count");
+          const totalLeaveDays = document.getElementById("total-leave-days");
+
+          modalElement.addEventListener("hidden.bs.modal", () =>{
+              modalBody.replaceChildren();
+            });
+
+          rows.forEach((row) => {
+              row.style.cursor = "pointer"; 
+              row.addEventListener("click", () => {
+                  index = 0
+                  const cells = row.querySelectorAll("td");
+                  cells.forEach((cell) => {
+                    const div = document.createElement("div");
+                    const label = document.createElement("span");
+                    const para = document.createElement("p");
+                    const hr = document.createElement("hr");
+
+                    div.classList.add("d-flex", "flex-row", "justify-content-between");
+                    label.classList.add("fw-bold");
+                    para.classList.add("text-end", "mb-0");
+
+                    copyTextContent(label, headers[index++]);
+                    copyTextContent(para, cell);
+
+                    div.append(label, para);
+                    modalBody.append(div, hr);
                   });
 
-                  // Chèn dropdown vào ngay bên cạnh ô "Tìm kiếm" mặc định của DataTables
-                  var container = $(this.api().table().container());
-                  var filterContainer = container.find('.dt-search');
+                  const userId = row.dataset.userId;
+                  @*const stat = leaveStat[userId];
+                  leaveCount.textContent = stat.leaveCount;
+                  totalLeaveDays.textContent = stat.totalLeaveDays;*@
+                  showModal(modalElement);
+              });
+          });
+      });
 
-                  filterContainer.prepend(
-                      $('<label class="me-3">Đơn vị: </label>').append(select)
-                  );
-    }
-            });
-        });
-    </script>
+      
+      $(document).ready(function () {
+          $('#data-table').DataTable({
+              columnDefs: [
+                  { orderable: false, targets: 0 }
+              ],
+              order: [[1, 'asc']],
+              language: {
+                  search: "Tìm kiếm:",
+                  lengthMenu: "Hiển thị _MENU_ dòng",
+                  info: "Đang xem _START_ đến _END_ trong tổng số _TOTAL_ mục",
+                  infoEmpty: "Không có dữ liệu",
+                  infoFiltered: "(lọc từ _MAX_ mục)",
+                  zeroRecords: "Không tìm thấy kết quả phù hợp",
+                  paginate: {
+                      first: "Đầu",
+                      last: "Cuối",
+                      next: "Sau",
+                      previous: "Trước"
+                  }
+              },
+              initComplete: function () {
+                var column = this.api().column(9); // Cột thứ 4 (Đơn vị) có index là 3
+                
+                // Tạo thẻ select với class của Bootstrap
+                var select = $('<select class="form-select form-select-sm d-inline-block w-auto ms-2"><option value="">-- Tất cả Đơn vị --</option></select>')
+                    .on('change', function () {
+                        // Escape các ký tự đặc biệt như dấu gạch ngang (-) trong C2-D2-E09
+                        var val = $.fn.dataTable.util.escapeRegex($(this).val());
+                        // Tìm kiếm chính xác giá trị được chọn
+                        column.search(val ? '^' + val + '$' : '', true, false).draw();
+                    });
+
+                // Lấy danh sách dữ liệu duy nhất từ cột Đơn vị và sắp xếp A-Z
+                column.data().unique().sort().each(function (d, j) {
+                    // Loại bỏ thẻ HTML (nếu có) để lấy text thuần
+                    var text = $('<div>').html(d).text().trim();
+                    if (text !== '') {
+                        select.append('<option value="' + text + '">' + text + '</option>');
+                    }
+                });
+
+                // Chèn dropdown vào ngay bên cạnh ô "Tìm kiếm" mặc định của DataTables
+                var container = $(this.api().table().container());
+                var filterContainer = container.find('.dt-search');
+
+                filterContainer.prepend(
+                    $('<label class="me-3">Đơn vị: </label>').append(select)
+                );
+  }
+          });
+      });
+  </script>
 }
 
