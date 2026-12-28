@@ -702,10 +702,9 @@
 
         const form = modalSuaDuThao.querySelector("form");
         const formData = Object.fromEntries(new FormData(form));
+        formData.isApplyToYearLeave = form.querySelector("input[name='isApplyToYearLeave']").checked;
 
-        console.log(form);
         console.log(formData);
-        console.log(usersId);
         
         const res = await fetch("ChiTietNghiPhep/UpdateNullableField", {
           method: "PUT",
