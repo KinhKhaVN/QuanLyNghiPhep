@@ -25,7 +25,7 @@ public class DataController : Controller
 
     var users = await query
       .AsNoTracking()
-      .OrderBy(user => user.DateJoin)
+      .Include(user => user.ChiTietNghiPhep)
       .ToListAsync();
 
     return View(users);
