@@ -55,8 +55,8 @@ public class NghiPhepController : Controller
 
     return Ok(new
         {
-          Id = model.Id,
-          Name = model.Name
+        Id = model.Id,
+        Name = model.Name
         });
   }
 
@@ -78,14 +78,14 @@ public class NghiPhepController : Controller
       .Where(np => np.State == state)
       .OrderByDescending(np => np.DateCreated)
       .Select(np => new NghiPhepModel
-        {
+          {
           Id = np.Id,
           Name = np.Name,
           DateCreated = np.DateCreated,
           State = np.State,
           UsersJoin = np.ChiTietNghiPhep.Count()
-        })
-      .ToListAsync();
+          })
+    .ToListAsync();
 
     return Ok(models);
   }
@@ -107,32 +107,55 @@ public class NghiPhepController : Controller
     model.State = 1;
     // get UsersId and NumberOfDaysLeave in ChiTietNghiPhep
     var ctnp = await _context.ChiTietNghiPhep
-                       .Where(ctnp => ctnp.NghiPhepID == id)
-                       .Select(x => new ChiTietNghiPhepModel
-                           {
-                              UserId = x.UserId,
-                              NumberOfDaysLeave = x.NumberOfDaysLeave
-                           })
-                       .ToListAsync();
+      .Where(ctnp => ctnp.NghiPhepID == id)
+      .Select(x => new ChiTietNghiPhepModel
+          {
+          UserId = x.UserId,
+          NumberOfDaysLeave = x.NumberOfDaysLeave
+          })
+    .ToListAsync();
 
     var usersId = ctnp.Select(ctnp => ctnp.UserId).ToList();
+    await using var transaction = await _context.Database.BeginTransactionAsync();
+    try
+    {
+      // Cập nhật trực tiếp DaysHaveLeave của từng User bằng đúng NumberOfDaysLeave của người đó
+      int updatedUsers = await _context.User
+        .Where(user => _context.ChiTietNghiPhep.Any(ctnp => 
+              ctnp.NghiPhepID == id  && 
+              ctnp.UserId == user.Id && 
+              ctnp.IsApplyToYearLeave == true
+              ))
+        .ExecuteUpdateAsync(updates => updates
+            .SetProperty(
+              user => user.DaysHaveLeave,
+              user => user.DaysHaveLeave + (_context.ChiTietNghiPhep
+                .Where(ctnp => ctnp.NghiPhepID == id && ctnp.UserId == user.Id)
+                .Select(ctnp => ctnp.NumberOfDaysLeave ?? 0)
+                .FirstOrDefault())
+              )
+            );
 
-    // Cập nhật trực tiếp DaysHaveLeave của từng User bằng đúng NumberOfDaysLeave của người đó
-    int updatedUsers = await _context.User
-      .Where(user => _context.ChiTietNghiPhep.Any(ctnp => ctnp.NghiPhepID == id && ctnp.UserId == user.Id))
-      .ExecuteUpdateAsync(updates => updates
-          .SetProperty(
-            user => user.DaysHaveLeave,
-            user => user.DaysHaveLeave + (_context.ChiTietNghiPhep
-              .Where(ctnp => ctnp.NghiPhepID == id && ctnp.UserId == user.Id)
-              .Select(ctnp => ctnp.NumberOfDaysLeave ?? 0)
+      await _context.ChiTietNghiPhep
+        .Where(ctnp => ctnp.NghiPhepID == id)
+        .ExecuteUpdateAsync(updates => updates
+            .SetProperty(ctnp => ctnp.State, "Trinh du thao")
+            .SetProperty(ctnp => ctnp.DaysRemain,
+              ctnp => _context.User
+              .Where(user => user.Id == ctnp.UserId)
+              .Select(user => user.DaysCanLeave - user.DaysHaveLeave)
               .FirstOrDefault())
-            )
-          );
+            );
+      await transaction.CommitAsync();
+      _context.SaveChanges();
+      return Ok(new { id = model.Id, name = model.Name, state = model.State, updatedUsers});
+    }
+    catch
+    {
+      await transaction.RollbackAsync();
+      throw;
+    }
 
-    await _context.SaveChangesAsync();
-
-    return Ok(new { id = model.Id, name = model.Name, state = model.State, updatedUsers});
   }
 
   [HttpPut]
@@ -145,35 +168,57 @@ public class NghiPhepController : Controller
     }
 
     model.State = 0;
-    
+
     // get UsersId and NumberOfDaysLeave in ChiTietNghiPhep
     var ctnp = await _context.ChiTietNghiPhep
-                       .Where(ctnp => ctnp.NghiPhepID == id)
-                       .Select(x => new ChiTietNghiPhepModel
-                           {
-                              UserId = x.UserId,
-                              NumberOfDaysLeave = x.NumberOfDaysLeave
-                           })
-                       .ToListAsync();
+      .Where(ctnp => ctnp.NghiPhepID == id)
+      .Select(x => new ChiTietNghiPhepModel
+          {
+          UserId = x.UserId,
+          NumberOfDaysLeave = x.NumberOfDaysLeave
+          })
+    .ToListAsync();
 
     var usersId = ctnp.Select(ctnp => ctnp.UserId).ToList();
 
-    // Cập nhật trực tiếp DaysHaveLeave của từng User bằng đúng NumberOfDaysLeave của người đó
-    int updatedUsers = await _context.User
-      .Where(user => _context.ChiTietNghiPhep.Any(ctnp => ctnp.NghiPhepID == id && ctnp.UserId == user.Id))
-      .ExecuteUpdateAsync(updates => updates
-          .SetProperty(
-            user => user.DaysHaveLeave,
-            user => user.DaysHaveLeave - (_context.ChiTietNghiPhep
-              .Where(ctnp => ctnp.NghiPhepID == id && ctnp.UserId == user.Id)
-              .Select(ctnp => ctnp.NumberOfDaysLeave ?? 0)
+    await using var transaction = await _context.Database.BeginTransactionAsync();
+    try
+    {
+      int updatedUsers = await _context.User
+        .Where(user => _context.ChiTietNghiPhep.Any(ctnp => 
+              ctnp.NghiPhepID == id  &&
+              ctnp.UserId == user.Id &&
+              ctnp.IsApplyToYearLeave == true
+              ))
+        .ExecuteUpdateAsync(updates => updates
+            .SetProperty(
+              user => user.DaysHaveLeave,
+              user => user.DaysHaveLeave - (_context.ChiTietNghiPhep
+                .Where(ctnp => ctnp.NghiPhepID == id && ctnp.UserId == user.Id)
+                .Select(ctnp => ctnp.NumberOfDaysLeave ?? 0)
+                .FirstOrDefault())
+              )
+            );
+
+      await _context.ChiTietNghiPhep
+        .Where(ctnp => ctnp.NghiPhepID == id)
+        .ExecuteUpdateAsync(updates => updates
+            .SetProperty(ctnp => ctnp.State, "Dang nghi phep")
+            .SetProperty(ctnp => ctnp.DaysRemain,
+              ctnp => _context.User
+              .Where(user => user.Id == ctnp.UserId)
+              .Select(user => user.DaysCanLeave + user.DaysHaveLeave)
               .FirstOrDefault())
-            )
-          );
+            );
 
-    await _context.SaveChangesAsync();
-
-    return Ok(new { id = model.Id, name = model.Name, state = model.State, updatedUsers });
+      _context.SaveChanges();
+      return Ok(new { id = model.Id, name = model.Name, state = model.State, updatedUsers });
+    }
+    catch
+    {
+      await transaction.RollbackAsync();
+      throw;
+    }
   }
 
   [HttpDelete]
