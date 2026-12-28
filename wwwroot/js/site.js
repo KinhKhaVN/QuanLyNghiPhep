@@ -17,3 +17,17 @@ function uncheck(checks) {
     check.checked = false;
   });
 }
+
+function openAllDetails(detailsSelector)
+{
+  Array.from(document.querySelectorAll(detailsSelector)).forEach(detail => {
+    detail.setAttribute("open", "");
+  });
+}
+
+function closeAllDetails(detailsSelector)
+{
+  Array.from(document.querySelectorAll(detailsSelector)).forEach(detail => {
+    detail.removeAttribute("open");
+  });
+}
