@@ -25,10 +25,21 @@ public class DataController : Controller
 
     var users = await query
       .AsNoTracking()
-      .OrderBy(user => user.DateJoin)
+      .Include(user => user.ChiTietNghiPhep)
       .ToListAsync();
 
     return View(users);
+  }
+
+  [HttpPut("/Data/UpdateDaysCanLeaveToLatest")]
+  public async Task<IActionResult> UpdateDaysCanLeaveToLatest()
+  {
+    int rowUpdated = await _context.User
+      .ExecuteUpdateAsync(updates => updates
+          .SetProperty(user => user.DaysCanLeave, Db.GetTheLatestDaysCanLeave())
+          );
+
+    return Ok(new{message = "Update thanh cong", rowUpdated});
   }
 
 }

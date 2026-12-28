@@ -139,6 +139,21 @@ tr:has(input[type="radio"]:checked) td:not(:has(input[type="radio"])) {
   color: white;
 }
 
+tr.cannot-leave td {
+  color: red;
+}
+
+td:not(.text-start) {
+  text-align: center !important;
+}
+
 .btn-group > .btn {
   border: 0 !important;
+}
+
+details.details-left[open] {
+  border: 2px dashed blue !important;
+}
+details.details-right[open] {
+  border: 2px dashed red !important;
 }

@@ -20,4 +20,11 @@ public static class Db
     // commit
     await context.SaveChangesAsync();
   }
+
+  public static Expression<Func<UserModel, int>> GetTheLatestDaysCanLeave()
+  {
+    int Now = DateTime.Now.Year;
+
+    return user => user.Role == "Chiến sĩ" ? 10 : 15 + ((Now - user.DateJoin.Year) / 5);
+  }
 }

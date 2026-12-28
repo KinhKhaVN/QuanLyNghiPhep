@@ -26,6 +26,7 @@ public class FormDataDTO
     public string? Reason { get; set; }
     public DateTime? DateStartLeaving { get; set; }
     public int? NumberOfDaysLeave { get; set; }
+    public bool? IsApplyToYearLeave { get; set; }
 }
 
 
@@ -165,6 +166,7 @@ public class ChiTietNghiPhepController : Controller
     string? reason = req.FormData.Reason;
     DateTime? dateStartLeaving = req.FormData.DateStartLeaving;
     int? numberOfDaysLeave = req.FormData.NumberOfDaysLeave;
+    bool? isApplyToYearLeave = req.FormData.IsApplyToYearLeave;
 
     int updatedRows = await _context.ChiTietNghiPhep
         .Where(ctnp => usersId.Contains(ctnp.UserId) && 
@@ -173,6 +175,7 @@ public class ChiTietNghiPhepController : Controller
             .SetProperty(ctnp => ctnp.Reason, reason)
             .SetProperty(ctnp => ctnp.DateStartLeaving, dateStartLeaving)
             .SetProperty(ctnp => ctnp.NumberOfDaysLeave, numberOfDaysLeave)
+            .SetProperty(ctnp => ctnp.IsApplyToYearLeave, isApplyToYearLeave)
         );
 
     return Ok(new { message = "Cập nhật thành công", updatedRows});
