@@ -150,3 +150,10 @@ td:not(.text-start) {
 .btn-group > .btn {
   border: 0 !important;
 }
+
+details.details-left[open] {
+  border: 2px dashed blue !important;
+}
+details.details-right[open] {
+  border: 2px dashed red !important;
+}
