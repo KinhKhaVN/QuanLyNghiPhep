@@ -9,23 +9,22 @@
 }
 
 @{
-  @*var leaveStat = users
+  var leaveStat = users
                   .ToDictionary(
                     u => u.Id,
                     u => new
                       {
-                        leaveCount = u.NghiPhep.Count,
-                        totalLeaveDays = u.NghiPhep.Sum(np => np.SoNgayNghi)
+                        turns = u.ChiTietNghiPhep.Where(ctnp => ctnp.State == "Trinh du thao").Count(),
+                        daysHaveLeave = u.DaysHaveLeave
                       }
                   );
-  *@
 }
 
 <div class="d-flex flex-row align-items-center justify-content-between">
     <h1 class="display-4">Data</h1>
-    <button class="btn btn-primary"
-            type="button"
-            onclick="updateTable(document.getElementById('data-table'), null)"
+    <button class="btn btn-outline-primary"
+            type=button
+            onclick="updateTable()"
             >
       Cap nhat So ngay co the nghi
     </button>
@@ -79,40 +78,22 @@
 </div>
 
 <!-- Declare Modal -->
-    <div id="my-modal" class="modal fade" role="dialog" tabindex="-1" data-bs-keyboard="true"  >
-      <div class="modal-dialog modal-dialog-scrollable "> <!-- Type -->
+    <div id="modal-history" class="modal fade" role="dialog" tabindex="-1" data-bs-keyboard="true"  >
+      <div class="modal-dialog modal-lg modal-dialog-scrollable "> <!-- Type -->
         <!-- Modal Content -->
         <div class="modal-content">
-          <div class="modal-header bg-info">
-            <div>
-              <h5 class="modal-title"> Modal Title </h5>
+          <div class="modal-header d-flex flex-row justify-content-between">
+            <h5 class="modal-title"> Lich su nghi phep </h5>
+            <div class="btn-group" role=group>
+              <button class="btn btn-outline-primary" onclick="openAllDetails('details')">Mo</button>
+              <button class="btn btn-outline-secondary" onclick="closeAllDetails('details')">Dong</button>
             </div>
           </div>
           <!-- Modal Body -->
-          <div class="modal-body d-flex flex-column">
-            <p> Modal body </p>
+          <div class="modal-body overflow-hidden">
           </div>
           <!-- Modal Footer -->
           <div class="modal-footer bg-warning bg-opacity-10 d-flex flex-row justify-content-between">
-            <table class="table table-sm border-dark border-opacity-25 text-center small w-auto m-0"  style="--bs-table-bg: transparent;">
-              <thead text-center>
-                <tr>
-                  <th> So luot nghi </th>
-                  <th> So ngay nghi </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr >
-                  <td id="leave-count"> Test </td>
-                  <td id="total-leave-days"> Test </td>
-                </tr>
-              </tbody>
-            </table>
-            <button type="button"
-                    class="btn btn-default bg-danger text-white"
-                    data-bs-dismiss="modal">
-              Close
-            </button >
           </div>
         </div>
       </div>
@@ -120,7 +101,7 @@
 @section Scripts {
   <!-- functions --!>
   <script>
-    async function updateTable(table, data)
+    async function updateTable()
     {
       try {
         const res = await fetch("/Data/UpdateDaysCanLeaveToLatest", {
@@ -133,58 +114,138 @@
           header: "Thanh cong",
           body: `<strong>Da cap nhat</strong> du lieu.`
         });
-
       } catch (err) {
         showToast("danger", { header: "Lỗi", body: err.message });
       }
+      <!-- reload to draw table --!>
+      window.location.reload();
     }
   </script>
   <script>
       document.addEventListener("DOMContentLoaded", function () {
-          const modalElement = document.getElementById("my-modal");
+          const modalElement = document.getElementById("modal-history");
           const modalBody = modalElement.getElementsByClassName("modal-body")[0];
           const modalFooter = modalElement.getElementsByClassName("modal-footer")[0];
 
-          const headers = document.getElementsByTagName("th");
-          const rows = document.querySelectorAll("#data-table tbody tr");
+          const tbody = document.querySelector("#data-table tbody");
 
-          @*const leaveStat = @Html.Raw(Json.Serialize(leaveStat));*@
+          const leaveStat = @Html.Raw(Json.Serialize(leaveStat));
           const leaveCount = document.getElementById("leave-count");
           const totalLeaveDays = document.getElementById("total-leave-days");
+       
+          Array.from(tbody.querySelectorAll("tr")).forEach(row => row.style.cursor = "pointer");
 
-          modalElement.addEventListener("hidden.bs.modal", () =>{
-              modalBody.replaceChildren();
-            });
+          const users = @Html.Raw(Json.Serialize(
+              users.Select(user => new {
+                id = user.Id,
+                chiTietNghiPhep = user.ChiTietNghiPhep.Select(ctnp => new {
+                  ctnp.DateStartLeaving,
+                  ctnp.Reason,
+                  ctnp.NumberOfDaysLeave,
+                  ctnp.IsApplyToYearLeave,
+                  ctnp.State
+                }).OrderByDescending(ctnp => ctnp.DateStartLeaving)
+              })
+            ));
 
-          rows.forEach((row) => {
-              row.style.cursor = "pointer"; 
-              row.addEventListener("click", () => {
-                  index = 0
-                  const cells = row.querySelectorAll("td");
-                  cells.forEach((cell) => {
-                    const div = document.createElement("div");
-                    const label = document.createElement("span");
-                    const para = document.createElement("p");
-                    const hr = document.createElement("hr");
+          tbody.addEventListener("click", (event) => {
+            const row = event.target.closest("tr");
+            const userId = row.dataset.userId;
 
-                    div.classList.add("d-flex", "flex-row", "justify-content-between");
-                    label.classList.add("fw-bold");
-                    para.classList.add("text-end", "mb-0");
+            const user = users.find(user => user.id == userId);
+            var turns = user.chiTietNghiPhep.length;
 
-                    copyTextContent(label, headers[index++]);
-                    copyTextContent(para, cell);
+            const notYearLeavehistory = user.chiTietNghiPhep.filter(ctnp => ctnp.isApplyToYearLeave == false).map(ctnp => 
+            `
+              <details class="details-left border rounded-3 p-3 mb-3">
+                <summary class="float-none w-auto px-2 fs-6 fw-bold text-primary mb-0"> ${turns--} </summary>
+                <li class="list-group-item">
+                  <strong>Ngày bắt đầu:</strong> ${new Date(ctnp.dateStartLeaving).toLocaleDateString("vi-VN")} <br>
+                </li>            
+                <li class="list-group-item">
+                  <strong>Số ngày nghỉ:</strong> ${ctnp.numberOfDaysLeave} ngày <br>
+                </li>            
+                <li class="list-group-item">
+                  <strong>Lý do:</strong> ${ctnp.reason}
+                </li>            
+              </details>
+            `).join("");
 
-                    div.append(label, para);
-                    modalBody.append(div, hr);
-                  });
+            const yearLeavehistory = user.chiTietNghiPhep.filter(ctnp => ctnp.isApplyToYearLeave == true).map(ctnp => 
+            `
+              <details class="details-right border rounded-3 p-3 mb-3">
+                <summary class="float-none w-auto px-2 fs-6 fw-bold text-danger mb-0"> ${turns--} </summary>
+                <li class="list-group-item">
+                  <strong>Ngày bắt đầu:</strong> ${new Date(ctnp.dateStartLeaving).toLocaleDateString("vi-VN")} <br>
+                </li>            
+                <li class="list-group-item">
+                  <strong>Số ngày nghỉ:</strong> ${ctnp.numberOfDaysLeave} ngày <br>
+                </li>            
+                <li class="list-group-item">
+                  <strong>Lý do:</strong> ${ctnp.reason}
+                </li>            
+              </details>
+            `).join("");
+            
+            modalBody.innerHTML = 
+            `
+              <div class="row g-3">
+                <div class="col-6 overflow-auto" style="max-height: 60vh;"> ${notYearLeavehistory} </div>
+                <div class="col-6 overflow-auto" style="max-height: 60vh;"> ${yearLeavehistory}</div>
+              </div>  
+            `;
 
-                  const userId = row.dataset.userId;
-                  @*const stat = leaveStat[userId];
-                  leaveCount.textContent = stat.leaveCount;
-                  totalLeaveDays.textContent = stat.totalLeaveDays;*@
-                  showModal(modalElement);
-              });
-          });
+            const phepKhac = user.chiTietNghiPhep.filter(ctnp => 
+              ctnp.state === "Trinh du thao" &&
+              ctnp.isApplyToYearLeave == false
+            );
+
+            const phepNam = user.chiTietNghiPhep.filter(ctnp => 
+              ctnp.state === "Trinh du thao" &&
+              ctnp.isApplyToYearLeave == true
+            );
+
+            const soNgayNghiPhepKhac = phepKhac.map(ctnp => ctnp.numberOfDaysLeave).reduce(
+                      (accumulator, value) => accumulator + value, 0)
+            const soNgayNghiPhepNam = phepNam.map(ctnp => ctnp.numberOfDaysLeave).reduce(
+                      (accumulator, value) => accumulator + value, 0)
+
+            const summary = 
+            `
+              <table class="table table-sm border-dark border-opacity-25 text-center small w-auto m-0" style="--bs-table-bg: transparent;">
+                <thead text-center>
+                  <tr>
+                    <th>
+                    <th> Phep khac
+                    <th> Phep nam
+                    <th> Tong
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr >
+                    <td>So luot nghi</td>
+                    <td> ${phepKhac.length} </td>
+                    <td> ${phepNam.length} </td>
+                    <td>${phepKhac.length + phepNam.length}</td>
+                  </tr>
+                  <tr >
+                    <td>So ngay nghi
+                    <td>${soNgayNghiPhepKhac}
+                    <td>${soNgayNghiPhepNam}
+                    <td>${soNgayNghiPhepKhac + soNgayNghiPhepNam}
+                  </tr>
+                </tbody>
+              </table>
+              <button type="button"
+                      class="btn btn-default bg-danger text-white"
+                      data-bs-dismiss="modal">
+                Close
+              </button >
+            `;
+            modalFooter.innerHTML = summary;
+
+            showModal(modalElement);
+        });
       });
 
       
@@ -209,7 +270,7 @@
                   }
               },
               initComplete: function () {
-                var column = this.api().column(9); // Cột thứ 4 (Đơn vị) có index là 3
+                var column = this.api().column(8); // Cột thứ 4 (Đơn vị) có index là 3
                 
                 // Tạo thẻ select với class của Bootstrap
                 var select = $('<select class="form-select form-select-sm d-inline-block w-auto ms-2"><option value="">-- Tất cả Đơn vị --</option></select>')
