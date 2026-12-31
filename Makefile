@@ -1,8 +1,11 @@
-RELEASE_WIN_DIR = build/bin/windows
+RELEASE_WIN_DIR = release/bin/windows
 RUNTIME_WIN = -r win-x64
 
-RELEASE_LINUX_DIR = build/bin/linux
+RELEASE_LINUX_DIR = release/bin/linux
 RUNTIME_LINUX = -r linux-x64
+
+run: 
+	@dotnet run
 
 watch:
 	@dotnet watch
