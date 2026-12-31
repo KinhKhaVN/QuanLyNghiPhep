@@ -210,7 +210,7 @@ public class NghiPhepController : Controller
               .Select(user => user.DaysCanLeave + user.DaysHaveLeave)
               .FirstOrDefault())
             );
-
+      await transaction.CommitAsync();
       _context.SaveChanges();
       return Ok(new { id = model.Id, name = model.Name, state = model.State, updatedUsers });
     }
@@ -236,4 +236,24 @@ public class NghiPhepController : Controller
     return Ok(new { message = $"da xoa thanh cong du thao: {model.Name}", id = model.Id, name = model.Name });
   }
 
+  [HttpGet("/NghiPhep/ExportToExcel/{id}")]
+  public async Task<IActionResult> ExportToExcel(int Id)
+  {
+    var ctnp = await _context.ChiTietNghiPhep
+      .AsNoTracking()
+      .Where(ctnp => ctnp.NghiPhepID == Id)
+      .ToListAsync();
+
+    byte[] file = Excel.Write(ctnp);
+    string duThaoName = _context.NghiPhep
+      .AsNoTracking()
+      .Where(np => np.Id == Id)
+      .Select(np => np.Name)
+      .FirstOrDefault();
+
+    string fn = $"{duThaoName}.xlsx";
+    string contentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+    return File(file, contentType, fn);
+  }
 }
