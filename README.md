@@ -29,8 +29,9 @@ mkdir data/
 - Đặt file Excel vào thư mục: `data/[tên file].xlsx`
 - Cấu trúc các cột trong file Excel:
 
-| Họ và tên | Ngày sinh | Vào CAND | Quê quán | Nơi ở hiện nay | Cấp bậc | Chức vụ | Đơn vị | CCCD | Dân tộc | Số điện thoại |
-| :--- | :---: | :---: | :--- | :--- | :---: | :--- | :--- | :---: | :---: | :---: |
+| Id | Họ và tên | Ngày sinh | Vào CAND | Quê quán | Nơi ở hiện nay | Cấp bậc | Chức vụ | Đơn vị | CCCD | Dân tộc | Số điện thoại |
+| :--- | :---: | :---: | :--- | :--- | :---: | :--- | :--- | :---: | :---: | :---: | :---: |
+
 
 **Lưu ý định dạng dữ liệu:**
 1. Số hiệu CAND
